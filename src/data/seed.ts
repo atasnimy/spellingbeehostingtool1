@@ -1,5 +1,6 @@
 import type {DB} from '../types';
 import {gradeCatalog} from './wordCatalog';
+import {getCatalogDetails} from './wordDetails';
 
 export const seedDB=():DB=>{
  const users:any[]=[
@@ -18,7 +19,8 @@ export const seedDB=():DB=>{
    list.forEach((spelling,index)=>{
      if(words.some(word=>word.spelling===spelling&&word.gradeLevel===grade))return;
      const difficulty=index%10<4?'Easy':index%10<8?'Medium':'Hard';
-     words.push({wordId:`CAT-${grade}-${index+1}`,spelling,gradeLevel:grade,difficulty,definition:`${spelling} is a grade ${grade} spelling-bee vocabulary word.`,exampleSentence:`Students studied ${spelling} during the spelling lesson.`,pronunciationMetadata:'Standard English pronunciation',isPracticeWord:true,isCompetitionWord:true,isActive:true});
+     const details=getCatalogDetails(spelling,grade);
+     words.push({wordId:`CAT-${grade}-${index+1}`,spelling,gradeLevel:grade,difficulty,definition:details.definition,exampleSentence:details.exampleSentence,pronunciationMetadata:details.pronunciation,isPracticeWord:true,isCompetitionWord:true,isActive:true});
    });
  }
  const comp:any={competitionId:'C-2026-01',name:'Spring Spelling Showcase',gradeLevel:'6',description:'A demonstration competition for students in grades 5–8.',status:'Upcoming',rules:'Eliminate after 1 incorrect answer. Each participant receives one turn per round.',eliminationPolicy:'Eliminate after 1 incorrect answer',maxIncorrectAnswers:1,championshipRule:'FINAL CONFIRMATION WORD',currentRound:1,currentParticipantIndex:0,currentWordId:undefined,usedWordIds:[],winnerId:undefined,createdAt:'2026-01-05',date:'2026-12-10',judgeId:'u-judge',participants:participants.slice(0,5).map(p=>p.participantId),tieBreakerActive:false};
