@@ -1,0 +1,3 @@
+- Build and preserve the full spelling bee platform in this workspace.
+- Use localStorage for persistence, role guards for authorization, and src/utils/competitionEngine.ts as the competition source of truth.
+- Do not collect real API keys or sensitive personal information.
