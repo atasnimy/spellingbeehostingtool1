@@ -1,4 +1,5 @@
 import type {DB} from '../types';
+import {gradeCatalog} from './wordCatalog';
 
 export const seedDB=():DB=>{
  const users:any[]=[
@@ -13,6 +14,13 @@ export const seedDB=():DB=>{
  const base=['whisper','benevolent','courage','diligence','rhythm','ancient','curiosity','familiar','graceful','horizon','island','journey','knowledge','leisure','mystery','noble','observe','patient','quality','receive','sensible','treasure','unique','victory','wonder','youth','zephyr','dolphin','elegant','fortunate','generous','imagine','justice','kindness','laughter','library','melody','nature','opinion','pencil','question','respect','simple','table','unity','version','window','xylophone','yearn','zigzag'];
  const words:any[]=base.map((spelling,i)=>{const difficulty=(i%3===0?'Easy':i%3===1?'Medium':'Hard') as any;const grade=String(5+(i%5));return {wordId:`W-${i+1}`,spelling,gradeLevel:grade,difficulty,definition:`A grade-appropriate word used to build spelling skills: ${spelling}.`,exampleSentence:`The word ${spelling} appeared in the class lesson.`,pronunciationMetadata:'Standard English pronunciation',isPracticeWord:true,isCompetitionWord:true,isActive:true}});
  samples.slice(0,-1).forEach((x,i)=>words.unshift({wordId:`SEED-${i+1}`,spelling:x[0],gradeLevel:x[1],difficulty:x[2],definition:x[3],exampleSentence:x[4],pronunciationMetadata:'Standard English pronunciation',isPracticeWord:true,isCompetitionWord:true,isActive:true}));
+ for(const [grade,list] of Object.entries(gradeCatalog)){
+   list.forEach((spelling,index)=>{
+     if(words.some(word=>word.spelling===spelling&&word.gradeLevel===grade))return;
+     const difficulty=index%10<4?'Easy':index%10<8?'Medium':'Hard';
+     words.push({wordId:`CAT-${grade}-${index+1}`,spelling,gradeLevel:grade,difficulty,definition:`${spelling} is a grade ${grade} spelling-bee vocabulary word.`,exampleSentence:`Students studied ${spelling} during the spelling lesson.`,pronunciationMetadata:'Standard English pronunciation',isPracticeWord:true,isCompetitionWord:true,isActive:true});
+   });
+ }
  const comp:any={competitionId:'C-2026-01',name:'Spring Spelling Showcase',gradeLevel:'6',description:'A demonstration competition for students in grades 5–8.',status:'Upcoming',rules:'Eliminate after 1 incorrect answer. Each participant receives one turn per round.',eliminationPolicy:'Eliminate after 1 incorrect answer',maxIncorrectAnswers:1,championshipRule:'FINAL CONFIRMATION WORD',currentRound:1,currentParticipantIndex:0,currentWordId:undefined,usedWordIds:[],winnerId:undefined,createdAt:'2026-01-05',date:'2026-12-10',judgeId:'u-judge',participants:participants.slice(0,5).map(p=>p.participantId),tieBreakerActive:false};
- return {version:1,users,participants,words,competitions:[comp],entries:participants.slice(0,5).map((p,i)=>({competitionId:comp.competitionId,participantId:p.participantId,status:'Active',correctCount:0,incorrectCount:0,registrationOrder:i+1})),attempts:[],practiceSessions:[],links:[{parentUserId:'u-parent',participantId:'PT-101'},{parentUserId:'u-parent',participantId:'PT-103'}],teacherLinks:['PT-101','PT-102','PT-103','PT-104','PT-105'].map(participantId=>({teacherUserId:'u-teacher',participantId})),audits:[]};
+ return {version:1,users,participants,words,competitions:[comp],entries:participants.slice(0,5).map((p,i)=>({competitionId:comp.competitionId,participantId:p.participantId,status:'Active',correctCount:0,incorrectCount:0,registrationOrder:i+1})),attempts:[],practiceSessions:[],links:[{parentUserId:'u-parent',participantId:'PT-101'},{parentUserId:'u-parent',participantId:'PT-103'}],teacherLinks:['PT-101','PT-102','PT-103','PT-104','PT-105'].map(participantId=>({teacherUserId:'u-teacher',participantId})),audits:[],learnedMissedWords:[]};
 };

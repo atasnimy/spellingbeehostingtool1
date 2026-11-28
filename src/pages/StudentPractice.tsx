@@ -23,7 +23,7 @@ function speakWord(word:string){
 export function StudentRoutes(){
   const {db,user,setDB}=useApp();
   const participant=db.participants.find(p=>p.participantId===user?.linkedParticipantId);
-  const [grade,setGrade]=useState('6');
+  const [grade,setGrade]=useState(participant?.grade||'6');
   const [difficulty,setDifficulty]=useState('Easy');
   const [count,setCount]=useState(5);
   const [started,setStarted]=useState(false);
@@ -33,11 +33,14 @@ export function StudentRoutes(){
   const [feedback,setFeedback]=useState('');
   const [results,setResults]=useState<any[]>([]);
   const [summary,setSummary]=useState<{correct:number;total:number;missed:any[]}|null>(null);
+  const [wordListGrade,setWordListGrade]=useState(participant?.grade||'6');
+  const [wordSort,setWordSort]=useState<'spelling'|'difficulty'|'grade'>('spelling');
+  const [reviewingMissed,setReviewingMissed]=useState(false);
 
   const begin=()=>{
     const pool=db.words.filter(w=>w.isActive&&w.isPracticeWord&&w.difficulty===difficulty&&w.gradeLevel===grade).slice(0,count);
     if(!pool.length){alert('No matching practice words are available. Try another grade or difficulty.');return}
-    setWords(pool);setIndex(0);setAnswer('');setFeedback('');setResults([]);setSummary(null);setStarted(true);
+    setWords(pool);setIndex(0);setAnswer('');setFeedback('');setResults([]);setSummary(null);setStarted(true);sessionStorage.setItem('spelling-practice-active','true');
   };
 
   useEffect(()=>{
@@ -61,7 +64,7 @@ export function StudentRoutes(){
     if(participant&&finalResults.length){
       setDB(d=>({...d,practiceSessions:[...d.practiceSessions,{sessionId:uid('P'),participantId:participant.participantId,date:new Date().toISOString(),score:Math.round(correctCount/finalResults.length*100),totalWords:finalResults.length,correctAnswers:correctCount,incorrectAnswers:finalResults.length-correctCount,attemptedWords:finalResults.map(result=>({wordId:result.word.wordId,correct:result.correct,timestamp:new Date().toISOString()}))}]}));
     }
-    setStarted(false);setFeedback('');
+    setStarted(false);setFeedback('');sessionStorage.removeItem('spelling-practice-active');
   };
 
   const sessions=db.practiceSessions.filter(s=>s.participantId===participant?.participantId);
@@ -95,11 +98,29 @@ export function StudentRoutes(){
         <div style={{background:'#f8fafc',borderRadius:10,padding:14,margin:'16px 0'}}><strong>Definition</strong><p style={{color:'#475569',margin:'6px 0'}}>{cleanContext(words[index].definition,words[index].spelling)}</p><strong>Example</strong><p style={{color:'#475569',margin:'6px 0'}}>{cleanContext(words[index].exampleSentence,words[index].spelling)}</p></div>
         {feedback?<><div style={{padding:14,borderRadius:10,background:results.at(-1)?.correct?'#dcfce7':'#fee2e2',color:results.at(-1)?.correct?'#166534':'#991b1b'}}>{feedback}</div><button className="btn btn-primary" style={{marginTop:16}} onClick={next}>{index+1>=words.length?'Finish Session':'Next Word'}</button></>:<form onSubmit={submit}><label className="label" htmlFor="practice-answer">Your spelling</label><input id="practice-answer" className="input" value={answer} onChange={event=>setAnswer(event.target.value)} autoComplete="off" required/><button className="btn btn-primary" style={{marginTop:14}}>Submit Answer</button></form>}
       </div>:<div className="card" style={{maxWidth:600,padding:24}}>
-        <h2>Start a practice session</h2><label className="label">Grade</label><select className="input" value={grade} onChange={event=>setGrade(event.target.value)}>{[5,6,7,8,9].map(value=><option key={value}>{value}</option>)}</select><label className="label" style={{marginTop:12}}>Difficulty</label><select className="input" value={difficulty} onChange={event=>setDifficulty(event.target.value)}><option>Easy</option><option>Medium</option><option>Hard</option></select><label className="label" style={{marginTop:12}}>Number of words</label><select className="input" value={count} onChange={event=>setCount(+event.target.value)}><option>5</option><option>10</option><option>15</option></select><button className="btn btn-primary" style={{marginTop:18}} onClick={begin}>Begin Practice</button>
+        <h2>Start a practice session</h2><label className="label">Grade</label><select className="input" value={grade} onChange={event=>setGrade(event.target.value)}>{[1,2,3,4,5,6,7,8,9,10,11,12].map(value=><option key={value} value={String(value)}>{value===9?'9 / Higher Tie-Breaker':`Grade ${value}`}</option>)}</select><label className="label" style={{marginTop:12}}>Difficulty</label><select className="input" value={difficulty} onChange={event=>setDifficulty(event.target.value)}><option>Easy</option><option>Medium</option><option>Hard</option></select><label className="label" style={{marginTop:12}}>Number of words</label><select className="input" value={count} onChange={event=>setCount(+event.target.value)}><option>5</option><option>10</option><option>15</option></select><button className="btn btn-primary" style={{marginTop:18}} onClick={begin}>Begin Practice</button>
       </div>}
     </>}/>
     <Route path="progress" element={<><h2>My Progress</h2>{sessions.map(session=><div className="card" key={session.sessionId} style={{padding:16,margin:'10px 0',display:'flex',justifyContent:'space-between'}}><span>{new Date(session.date).toLocaleDateString()}</span><strong>{session.correctAnswers}/{session.totalWords} correct • {session.score}%</strong></div>)}</>}/>
-    <Route path="missed" element={<><h2>Missed Words</h2>{missedWords.length?missedWords.map(word=>word&&<div className="card" key={word.wordId} style={{padding:16,margin:'10px 0'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><strong>{word.spelling}</strong><p>{cleanContext(word.definition,word.spelling)}</p><small>{cleanContext(word.exampleSentence,word.spelling)}</small></div><button className="btn btn-secondary" onClick={()=>speakWord(word.spelling)}>Hear Again</button></div></div>):<div className="card" style={{padding:16}}>No missed words yet.</div>}</>}/>
+    <Route path="missed" element={
+      <>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}><h2 style={{marginTop:0}}>Missed Words</h2>{missedWords.length?<button className="btn btn-primary" onClick={()=>setReviewingMissed(true)}>Review Missed Words</button>:null}</div>
+        {reviewingMissed&&missedWords.length?<div className="card" style={{padding:20,marginBottom:16}}><h3>Review and mark as learned</h3>{missedWords.map(word=>word&&<div key={word.wordId} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 0',borderBottom:'1px solid #edf2f7'}}><div><strong>{word.spelling}</strong><p style={{margin:'4px 0',color:'#64748b'}}>{cleanContext(word.definition,word.spelling)}</p></div><button className="btn btn-secondary" onClick={()=>setDB(d=>({...d,learnedMissedWords:[...(d.learnedMissedWords||[]).filter(x=>!(x.participantId===participant?.participantId&&x.wordId===word.wordId)),{participantId:participant!.participantId,wordId:word.wordId,learnedAt:new Date().toISOString()}]}))}>Mark Learned</button></div>)}<button className="btn btn-secondary" style={{marginTop:14}} onClick={()=>setReviewingMissed(false)}>Close Review</button></div>:null}
+        {missedWords.filter(word=>word&&!db.learnedMissedWords?.some(x=>x.participantId===participant?.participantId&&x.wordId===word.wordId)).map(word=>word&&<div className="card" key={word.wordId} style={{padding:16,margin:'10px 0'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><strong>{word.spelling}</strong><p>{cleanContext(word.definition,word.spelling)}</p><small>{cleanContext(word.exampleSentence,word.spelling)}</small></div><button className="btn btn-secondary" onClick={()=>speakWord(word.spelling)}>Hear Again</button></div></div>)}
+        {!missedWords.filter(word=>word&&!db.learnedMissedWords?.some(x=>x.participantId===participant?.participantId&&x.wordId===word.wordId)).length?<div className="card" style={{padding:16}}>No active missed words.</div>:null}
+        <details style={{marginTop:22}}><summary style={{cursor:'pointer',fontWeight:800,padding:'12px 0'}}>Past Missed Words</summary>{db.learnedMissedWords?.filter(x=>x.participantId===participant?.participantId).map(item=>{const word=db.words.find(w=>w.wordId===item.wordId);return word?<div className="card" key={item.wordId} style={{padding:14,margin:'8px 0',opacity:.75}}><strong>{word.spelling}</strong><small style={{float:'right'}}>Learned {new Date(item.learnedAt).toLocaleDateString()}</small></div>:null})}</details>
+      </>
+    }/>
+    <Route path="words" element={
+      <>
+        <h2>Spelling Word List</h2>
+        <div className="card" style={{padding:16,marginBottom:14,display:'flex',gap:12,flexWrap:'wrap'}}>
+          <label><strong>Grade</strong><select className="input" value={wordListGrade} onChange={event=>setWordListGrade(event.target.value)}><option value="All">All grades</option>{[1,2,3,4,5,6,7,8,9,10,11,12].map(grade=><option key={grade} value={String(grade)}>{grade===9?'9 / Higher Tie-Breaker':`Grade ${grade}`}</option>)}</select></label>
+          <label><strong>Sort by</strong><select className="input" value={wordSort} onChange={event=>setWordSort(event.target.value as any)}><option value="spelling">Spelling (A–Z)</option><option value="difficulty">Difficulty</option><option value="grade">Grade</option></select></label>
+        </div>
+        <div className="card table-wrap"><table className="table"><thead><tr><th>Spelling</th><th>Grade</th><th>Difficulty</th><th>Pronunciation</th></tr></thead><tbody>{db.words.filter(word=>word.isPracticeWord&&word.isActive&&(wordListGrade==='All'||word.gradeLevel===wordListGrade)).sort((a,b)=>wordSort==='spelling'?a.spelling.localeCompare(b.spelling):wordSort==='difficulty'?['Easy','Medium','Hard'].indexOf(a.difficulty)-['Easy','Medium','Hard'].indexOf(b.difficulty)||a.spelling.localeCompare(b.spelling):Number(a.gradeLevel)-Number(b.gradeLevel)||a.spelling.localeCompare(b.spelling)).map(word=><tr key={word.wordId}><td><strong>{word.spelling}</strong></td><td>{word.gradeLevel}</td><td>{word.difficulty}</td><td><button className="btn btn-secondary" onClick={()=>speakWord(word.spelling)}>Hear</button></td></tr>)}</tbody></table></div>
+      </>
+    }/>
     <Route path="competitions" element={<><h2>My Competitions</h2>{db.competitions.filter(c=>c.participants.includes(participant?.participantId||'')).map(c=>{const entry=db.entries.find(e=>e.competitionId===c.competitionId&&e.participantId===participant?.participantId);return <div className="card" key={c.competitionId} style={{padding:18}}><h3>{c.name}</h3><p>{c.status} • Round {c.currentRound} • {entry?.status}</p></div>})}</>}/>
     <Route path="results" element={<ResultsView/>}/>
   </Routes></Layout>;
