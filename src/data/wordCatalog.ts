@@ -1,4 +1,4 @@
-export type CatalogLevel='1'|'2'|'3'|'4'|'5'|'6'|'7'|'8'|'9'|'10'|'11'|'12';
+export type CatalogLevel='1'|'2'|'3'|'4'|'5'|'6'|'7'|'8'|'Highschool';
 
 const g1=['apple','ball','book','cat','chair','clock','dog','door','fish','flower','frog','game','girl','grass','hand','home','house','kite','leaf','lion','milk','moon','mouse','nest','orange','pencil','plant','rain','red','river','school','shoe','snow','star','sun','table','tree','water','window','yellow','bird','bread','cake','coat','cup','farm','frog','grass','light','smile'];
 const g2=['answer','because','birthday','black','blue','brother','brown','carry','class','cloud','country','dance','dinner','earth','eight','family','friend','front','green','hello','large','little','morning','mother','night','paper','people','pretty','question','rabbit','second','seven','sister','small','story','street','summer','sunday','three','today','together','under','water','week','where','white','winter','world','yellow','young'];
@@ -10,4 +10,9 @@ const g7=['abdomen','aberration','acceleration','acoustics','adolescence','aesth
 const g8=['accommodating','alphanumeric','archipelago','belligerent','catastrophe','chandelier','conscientious','consensus','counterfeit','cryptic','debilitate','definitive','disenfranchise','eccentric','elaborate','enthusiasm','euphoria','exacerbate','exorbitant','fallacious','fluctuate','gregarious','idiosyncrasy','imperceptible','inadvertent','inevitable','interrogate','irrelevant','labyrinth','luminescence','malfeasance','metamorphosis','nonchalant','obfuscate','occurrence','opaque','panacea','peculiar','pragmatic','proliferate','quarantine','recalcitrant','rendezvous','rescind','subtle','superfluous','translucent','ubiquitous','vulnerable','xylophone'];
 const tie=['abstemious','autochthonous','bourgeois','chiaroscuro','circumnavigate','connoisseur','countersink','croissant','defenestrate','diphtheria','effervescent','eidetic','facade','gargantuan','gyro','hemorrhage','indubitably','inquiline','juxtaposition','kaleidoscope','lachrymose','logorrhea','mnemonic','naively','nomenclature','obsequious','onomastics','palimpsest','pharaoh','psoriasis','querulous','quizzical','reconnaissance','rhetoric','saccharine','sesquipedalian','surreptitious','tachycardia','threnody','truculent','ubiquity','usurp','vicissitude','vigilant','wainscot','xenolith','yestreen','zeitgeist','zeugma','zoology'];
 
-export const gradeCatalog:Record<CatalogLevel,string[]>={ '1':g1,'2':g2,'3':g3,'4':g4,'5':g5,'6':g6,'7':g7,'8':g8,'9':tie,'10':tie.map((w,i)=>i%2?w+'able':w),'11':tie.map((w,i)=>i%2?'inter'+w:'ultra'+w),'12':tie.map((w,i)=>i%2?'trans'+w:'extra'+w) };
+const catalogLists={ '1':g1,'2':g2,'3':g3,'4':g4,'5':g5,'6':g6,'7':g7,'8':g8,'Highschool':tie } as const;
+const used=new Set<string>();
+export const gradeCatalog:Record<CatalogLevel,string[]>=Object.fromEntries(Object.entries(catalogLists).map(([grade,list])=>{
+  const unique=list.map(word=>word.toLowerCase()).filter(word=>{if(used.has(word))return false;used.add(word);return true}).slice(0,50);
+  return [grade,unique];
+})) as Record<CatalogLevel,string[]>;
