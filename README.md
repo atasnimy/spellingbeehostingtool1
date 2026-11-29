@@ -24,15 +24,15 @@ Use these hosted email accounts for role verification in Supabase-connected envi
 
 | Role | Display Name | Hosted Email |
 |---|---|---|
-| Administrator | Morgan Blake | admin@spellingbee.test |
-| Judge | Jordan Lee | judge@spellingbee.test |
-| Teacher | Taylor Rivera | teacher@spellingbee.test |
-| Parent | Casey Morgan | parent@spellingbee.test |
-| Student | Ava Chen | student1@spellingbee.supabase.co |
-| Student | Noah Williams | student2@spellingbee.supabase.co |
-| Student | Mia Patel | student3@spellingbee.supabase.co |
-| Student | Leo Martin | student4@spellingbee.supabase.co |
-| Student | Zoe Davis | student5@spellingbee.supabase.co |
+| Administrator | Morgan Blake | admin@test.com |
+| Judge | Jordan Lee | judge@test.com |
+| Teacher | Taylor Rivera | teacher@test.com |
+| Parent | Casey Morgan | parent@test.com |
+| Student | Ava Chen | avastudent@test.com |
+| Student | Noah Williams | noahstudent@test.com |
+| Student | Mia Patel | miastudent@test.com |
+| Student | Leo Martin | leostudent@test.com |
+| Student | Zoe Davis | zoestudent@test.com |
 
 No plaintext demo passwords are documented in this repository.
 
