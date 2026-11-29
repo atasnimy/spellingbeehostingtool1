@@ -174,9 +174,23 @@ create policy "learned own" on public.learned_missed_words for all to authentica
 
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path=public as $$
+declare
+  requested_role text := coalesce(new.raw_user_meta_data->>'role','student');
 begin
-  insert into public.profiles(id,name,role)
-  values(new.id,coalesce(new.raw_user_meta_data->>'name','New User'),'student');
+  if requested_role not in ('admin','judge','teacher','parent','student') then
+    requested_role := 'student';
+  end if;
+  insert into public.profiles(id,name,email,role)
+  values(
+    new.id,
+    coalesce(new.raw_user_meta_data->>'name','New User'),
+    coalesce(new.email,''),
+    requested_role::public.app_role
+  )
+  on conflict(id) do update
+    set name=excluded.name,
+        email=excluded.email,
+        role=excluded.role;
   return new;
 end;
 $$;

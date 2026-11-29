@@ -8,9 +8,14 @@ begin
   if requested_role not in ('admin','judge','teacher','parent','student') then
     requested_role := 'student';
   end if;
-  insert into public.profiles(id,name,role)
-  values(new.id,coalesce(new.raw_user_meta_data->>'name','New User'),'student')
-  on conflict(id) do update set name=excluded.name,role=excluded.role;
+  insert into public.profiles(id,name,email,role)
+  values(
+    new.id,
+    coalesce(new.raw_user_meta_data->>'name','New User'),
+    coalesce(new.email,''),
+    requested_role::public.app_role
+  )
+  on conflict(id) do update set name=excluded.name,email=excluded.email,role=excluded.role;
   return new;
 end;
 $$;
