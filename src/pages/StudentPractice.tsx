@@ -4,6 +4,7 @@ import {Layout} from '../components/Layout';
 import {useApp} from '../context/AppContext';
 import {uid} from '../services/store';
 import {ResultsView} from './RolePages';
+import {WordBankPage} from './WordBankPage';
 
 function cleanContext(text:string,word:string){
   if(!text)return '';
@@ -131,17 +132,8 @@ export function StudentRoutes(){
         <details style={{marginTop:22}}><summary style={{cursor:'pointer',fontWeight:800,padding:'12px 0'}}>Past Missed Words</summary>{db.learnedMissedWords?.filter(x=>x.participantId===participant?.participantId).map(item=>{const word=db.words.find(w=>w.wordId===item.wordId);return word?<div className="card" key={item.wordId} style={{padding:14,margin:'8px 0',opacity:.75}}><strong>{word.spelling}</strong><small style={{float:'right'}}>Learned {new Date(item.learnedAt).toLocaleDateString()}</small></div>:null})}</details>
       </>
     }/>
-    <Route path="words" element={
-      <>
-        <h2>Spelling Word List</h2>
-        <div className="card" style={{padding:16,marginBottom:14,display:'flex',gap:12,flexWrap:'wrap'}}>
-          <label><strong>Grade</strong><select className="input" value={wordListGrade} onChange={event=>setWordListGrade(event.target.value)}><option value="All">All grades</option>{[1,2,3,4,5,6,7,8,'Highschool'].map(grade=><option key={grade} value={String(grade)}>{grade==='Highschool'?'Grade Highschool':`Grade ${grade}`}</option>)}</select></label>
-          <label><strong>Sort by</strong><select className="input" value={wordSort} onChange={event=>setWordSort(event.target.value as any)}><option value="spelling">Spelling (A–Z)</option><option value="difficulty">Difficulty</option>{wordListGrade==='All'?<option value="grade">Grade</option>:null}</select></label>
-        </div>
-        <div className="card table-wrap"><table className="table"><thead><tr><th>Spelling</th><th>Grade</th><th>Difficulty</th><th>Pronunciation</th></tr></thead><tbody>{db.words.filter(word=>word.isPracticeWord&&word.isActive&&(wordListGrade==='All'||word.gradeLevel===wordListGrade)).sort((a,b)=>wordSort==='spelling'?a.spelling.localeCompare(b.spelling):wordSort==='difficulty'?['Easy','Medium','Hard'].indexOf(a.difficulty)-['Easy','Medium','Hard'].indexOf(b.difficulty)||a.spelling.localeCompare(b.spelling):Number(a.gradeLevel)-Number(b.gradeLevel)||a.spelling.localeCompare(b.spelling)).map(word=><tr key={word.wordId}><td><strong>{word.spelling}</strong></td><td>{word.gradeLevel}</td><td>{word.difficulty}</td><td><button className="btn btn-secondary" onClick={()=>speakWord(word.spelling)}>Hear</button></td></tr>)}</tbody></table></div>
-      </>
-    }/>
-    <Route path="competitions" element={<><h2>My Competitions</h2>{db.competitions.filter(c=>c.participants.includes(participant?.participantId||'')).map(c=>{const entry=db.entries.find(e=>e.competitionId===c.competitionId&&e.participantId===participant?.participantId);return <div className="card" key={c.competitionId} style={{padding:18}}><h3>{c.name}</h3><p>{c.status} • Round {c.currentRound} • {entry?.status}</p></div>})}</>}/>
+    <Route path="words" element={<WordBankPage title="Spelling Word List"/>}/>
+    <Route path="competitions" element={<><h2>My Competitions</h2>{db.competitions.filter(c=>c.participants.includes(participant?.participantId||'')).map(c=>{const entry=db.entries.find(e=>e.competitionId===c.competitionId&&e.participantId===participant?.participantId);const target=c.date?new Date(c.date+'T00:00:00').getTime():0;const days=target?Math.max(0,Math.ceil((target-Date.now())/86400000)):null;return <div className="card" key={c.competitionId} style={{padding:18}}><h3>{c.name}</h3><p>{c.status} • Round {c.currentRound} • {entry?.status}</p>{days!==null&&<strong style={{color:'#2563eb'}}>{days===0?'Competition is today':`${days} day${days===1?'':'s'} until competition`}</strong>}</div>})}</>}/>
     <Route path="results" element={<ResultsView/>}/>
   </Routes></Layout>;
 }

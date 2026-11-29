@@ -9,6 +9,7 @@ create type public.difficulty_level as enum ('Easy','Medium','Hard');
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   name text not null,
+  email text not null,
   role public.app_role not null,
   linked_participant_id text,
   created_at timestamptz not null default now()
@@ -139,6 +140,10 @@ $$;
 create policy "profiles read own" on public.profiles for select using (id=auth.uid());
 create policy "profiles read admin" on public.profiles for select using (public.current_role()='admin');
 create policy "profiles update own" on public.profiles for update using (id=auth.uid());
+create policy "profiles update admin" on public.profiles
+  for update
+  using (public.current_role()='admin')
+  with check (public.current_role()='admin');
 
 create policy "words read authenticated" on public.words for select to authenticated using (is_active=true);
 create policy "word admin manage" on public.words for all to authenticated using (public.current_role()='admin') with check (public.current_role()='admin');

@@ -27,3 +27,10 @@ values
 ('PT-107','Lily Evans','6','Active')
 on conflict(participant_id) do update
 set display_name=excluded.display_name,grade=excluded.grade,status=excluded.status;
+
+-- Allow administrators to change another profile role.
+drop policy if exists "profiles update admin" on public.profiles;
+create policy "profiles update admin" on public.profiles
+  for update
+  using (public.current_role()='admin')
+  with check (public.current_role()='admin');

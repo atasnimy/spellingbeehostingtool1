@@ -1,7 +1,18 @@
 import type {Competition,DB,Attempt} from '../types';
 import {uid} from '../services/store';
 export function eligibleIds(db:DB,c:Competition){return c.participants.filter(id=>db.entries.find(e=>e.competitionId===c.competitionId&&e.participantId===id)?.status==='Active')}
-export function getWord(db:DB,c:Competition,difficulty?:string){const pool=db.words.filter(w=>w.isActive&&w.isCompetitionWord&&!c.usedWordIds.includes(w.wordId)&&(difficulty?w.difficulty===difficulty:true));if(!pool.length)return null;return pool.sort((a,b)=>a.difficulty.localeCompare(b.difficulty))[0]}
+export function difficultyForRound(c:Competition){const rounds=c.roundsPerDifficulty||1;const difficultyIndex=Math.floor((c.currentRound-1)/rounds);return difficultyIndex===0?'Easy':difficultyIndex===1?'Medium':'Hard'}
+export function getWord(db:DB,c:Competition,difficulty?:string){
+  const selected=difficulty||difficultyForRound(c);
+  const grades=['1','2','3','4','5','6','7','8','Highschool'];
+  let index=Math.max(0,grades.indexOf(c.currentGradeLevel));
+  for(;index<grades.length;index++){
+    const grade=grades[index];
+    const pool=db.words.filter(w=>w.isActive&&w.isCompetitionWord&&w.gradeLevel===grade&&w.difficulty===selected&&!c.usedWordIds.includes(w.wordId));
+    if(pool.length){c.currentGradeLevel=grade;return pool[Math.floor(Math.random()*pool.length)]}
+  }
+  return null;
+}
 function declareWinner(db:DB,c:Competition,participantId:string){c.winnerId=participantId;c.status='Completed';c.currentWordId=undefined;const entry=db.entries.find(x=>x.competitionId===c.competitionId&&x.participantId===participantId);if(entry)entry.status='Winner';const participant=db.participants.find(p=>p.participantId===participantId);if(participant)participant.status='Winner'}
 export function recordAnswer(db:DB,c:Competition,participantId:string,wordId:string,correct:boolean,judgeId:string){if(c.status!=='Active')throw new Error('Competition must be active');const entry=db.entries.find(e=>e.competitionId===c.competitionId&&e.participantId===participantId);if(!entry||entry.status==='Eliminated'||entry.status==='Winner')throw new Error('Participant is not eligible');if(c.usedWordIds.includes(wordId))throw new Error('This word has already been used in the competition');
 const duplicate=db.attempts.find(a=>a.competitionId===c.competitionId&&a.round===c.currentRound&&a.participantId===participantId&&a.wordId===wordId);if(duplicate)throw new Error('This turn has already been recorded');

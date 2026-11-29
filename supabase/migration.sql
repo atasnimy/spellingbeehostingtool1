@@ -9,7 +9,7 @@ begin
     requested_role := 'student';
   end if;
   insert into public.profiles(id,name,role)
-  values(new.id,coalesce(new.raw_user_meta_data->>'name','New User'),requested_role::public.app_role)
+  values(new.id,coalesce(new.raw_user_meta_data->>'name','New User'),'student')
   on conflict(id) do update set name=excluded.name,role=excluded.role;
   return new;
 end;
@@ -26,3 +26,10 @@ values
 ('PT-107','Lily Evans','6','Active')
 on conflict(participant_id) do update
 set display_name=excluded.display_name,grade=excluded.grade,status=excluded.status;
+
+-- Admin role management: allow administrators to update profile roles.
+drop policy if exists "profiles update admin" on public.profiles;
+create policy "profiles update admin" on public.profiles
+  for update
+  using (public.current_role()='admin')
+  with check (public.current_role()='admin');

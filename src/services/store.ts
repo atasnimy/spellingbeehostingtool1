@@ -5,16 +5,16 @@ import type {DB} from '../types';
 const KEY='spellmaster-db-v1';
 
 function mergeCatalog(db:DB):DB{
-  let words=db.words.map(word=>{
-    const details=getCatalogDetails(word.spelling,word.gradeLevel);
-    return {...word,definition:details.definition,exampleSentence:details.exampleSentence,pronunciationMetadata:details.pronunciation};
-  });
+  const words:any[]=[];
+  const seen=new Set<string>();
   for(const [grade,list] of Object.entries(gradeCatalog)){
     list.forEach((spelling,index)=>{
-      if(words.some(word=>word.spelling===spelling&&word.gradeLevel===grade))return;
-      const difficulty=index%10<4?'Easy':index%10<8?'Medium':'Hard';
-      const details=getCatalogDetails(spelling,grade);
-      words.push({wordId:`CAT-${grade}-${index+1}`,spelling,gradeLevel:grade,difficulty,definition:details.definition,exampleSentence:details.exampleSentence,pronunciationMetadata:details.pronunciation,isPracticeWord:true,isCompetitionWord:true,isActive:true});
+      const normalized=spelling.toLowerCase().trim();
+      if(seen.has(normalized))return;
+      seen.add(normalized);
+      const difficulty=index<17?'Easy':index<34?'Medium':'Hard';
+      const details=getCatalogDetails(normalized,grade);
+      words.push({wordId:`CAT-${grade}-${index+1}`,spelling:normalized,gradeLevel:grade,difficulty,definition:details.definition,exampleSentence:details.exampleSentence,pronunciationMetadata:details.pronunciation,isPracticeWord:true,isCompetitionWord:true,isActive:true});
     });
   }
   return {...db,words,learnedMissedWords:db.learnedMissedWords||[]};
