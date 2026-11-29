@@ -17,7 +17,15 @@ function mergeCatalog(db:DB):DB{
       words.push({wordId:`CAT-${grade}-${index+1}`,spelling:normalized,gradeLevel:grade,difficulty,definition:details.definition,exampleSentence:details.exampleSentence,pronunciationMetadata:details.pronunciation,isPracticeWord:true,isCompetitionWord:true,isActive:true});
     });
   }
-  return {...db,words,learnedMissedWords:db.learnedMissedWords||[]};
+  return {
+    ...db,
+    participants:db.participants.map(participant=>({
+      ...participant,
+      email:participant.email||''
+    })),
+    words,
+    learnedMissedWords:db.learnedMissedWords||[]
+  };
 }
 
 export const storage={load():DB{try{const raw=localStorage.getItem(KEY);if(raw){const db=JSON.parse(raw);if(db.version===1){const upgraded=mergeCatalog(db);localStorage.setItem(KEY,JSON.stringify(upgraded));return upgraded}}}catch{}const db=seedDB();localStorage.setItem(KEY,JSON.stringify(db));return db},save(db:DB){localStorage.setItem(KEY,JSON.stringify(db))},reset(){localStorage.removeItem(KEY);return this.load()},exportCSV(rows:any[],filename:string){const keys=Object.keys(rows[0]||{});const csv=[keys.join(','),...rows.map(r=>keys.map(k=>`"${String(r[k]??'').replaceAll('"','""')}"`).join(','))].join('\n');const blob=new Blob([csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();URL.revokeObjectURL(a.href)}};

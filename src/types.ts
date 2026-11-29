@@ -1,7 +1,7 @@
 export type Role='admin'|'judge'|'teacher'|'parent'|'student';
 export type ParticipantStatus='Active'|'Eliminated'|'Winner';
 export interface User{userId:string;name:string;email:string;password:string;role:Role;linkedParticipantId?:string;createdAt:string}
-export interface Participant{participantId:string;displayName:string;grade:string;status:ParticipantStatus;userId?:string}
+export interface Participant{participantId:string;displayName:string;email:string;grade:string;status:ParticipantStatus;userId?:string}
 export interface Word{wordId:string;spelling:string;gradeLevel:string;difficulty:'Easy'|'Medium'|'Hard';definition:string;exampleSentence:string;pronunciationMetadata:string;isPracticeWord:boolean;isCompetitionWord:boolean;isActive:boolean}
 export interface Entry{competitionId:string;participantId:string;status:ParticipantStatus;correctCount:number;incorrectCount:number;registrationOrder:number}
 export interface Attempt{attemptId:string;competitionId:string;round:number;participantId:string;wordId:string;correct:boolean;sequence:number;judgeId:string;timestamp:string}

@@ -9,7 +9,15 @@ export const seedDB=():DB=>{
  {userId:'u-teacher',name:'Taylor Rivera',email:'teacher@spellingbee.test',password:'teacher123',role:'teacher',createdAt:'2026-01-01'},
  {userId:'u-parent',name:'Casey Morgan',email:'parent@spellingbee.test',password:'parent123',role:'parent',createdAt:'2026-01-01'},
  ];
- const participants:any[]=['Ava Chen','Noah Williams','Mia Patel','Leo Martin','Zoe Davis','Eli Brooks','Lily Evans'].map((n,i)=>({participantId:`PT-${100+i+1}`,displayName:n,grade:['6','6','7','7','8','5','6'][i],status:'Active',userId:i<5?`u-s${i+1}`:undefined}));
+ const participants:any[]=[
+  {name:'Ava Chen',email:'student1@spellingbee.supabase.co',grade:'6'},
+  {name:'Noah Williams',email:'student2@spellingbee.supabase.co',grade:'6'},
+  {name:'Mia Patel',email:'student3@spellingbee.supabase.co',grade:'7'},
+  {name:'Leo Martin',email:'student4@spellingbee.supabase.co',grade:'7'},
+  {name:'Zoe Davis',email:'student5@spellingbee.supabase.co',grade:'8'},
+  {name:'Eli Brooks',email:'eli.brooks@spellingbee.test',grade:'5'},
+  {name:'Lily Evans',email:'lily.evans@spellingbee.test',grade:'6'}
+ ].map((participant,i)=>({participantId:`PT-${100+i+1}`,displayName:participant.name,email:participant.email,grade:participant.grade,status:'Active',userId:i<5?`u-s${i+1}`:undefined}));
  const words:any[]=[];
  for(let i=0;i<5;i++) users.push({userId:`u-s${i+1}`,name:participants[i].displayName,email:`student${i+1}@spellingbee.supabase.co`,password:'student123',role:'student',linkedParticipantId:participants[i].participantId,createdAt:'2026-01-01'});
  for(const [grade,list] of Object.entries(gradeCatalog)){
